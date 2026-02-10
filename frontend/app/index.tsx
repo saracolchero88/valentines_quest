@@ -22,9 +22,9 @@ const NUM_ENEMIES = 3; // 3 enemies
 
 // Level configurations
 const LEVEL_CONFIG = {
-  1: { flowers: 5, enemySpeed: 600, message: "Only 5 flowers? I want more!" },
+  1: { flowers: 5, enemySpeed: 400, message: "Only 5 flowers? I want more!" },
   2: { flowers: 7, enemySpeed: 400, message: "Hmm... Still not good enough. Try again" },
-  3: { flowers: 10, enemySpeed: 250, message: "Thank you for being my valentine. I love you" }
+  3: { flowers: 10, enemySpeed: 300, message: "Thank you for being my valentine. I love you" }
 };
 
 // Avatar images - will be loaded from URLs
