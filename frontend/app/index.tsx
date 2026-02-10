@@ -203,32 +203,49 @@ export default function ValentineGame() {
     });
   }, [playerPos.x, playerPos.y, walls]);
 
-  // Game loop
+  // Game loop - Player movement
   useEffect(() => {
     if (gameState === 'PLAYING') {
-      // Player movement loop
       gameLoopRef.current = setInterval(() => {
         if (nextDirection) {
           movePlayer(nextDirection);
         }
       }, GAME_SPEED);
-
-      // Enemy movement loop - reduced delay to 1.5 seconds
-      enemyDelayRef.current = setTimeout(() => {
-        if (gameState === 'PLAYING') {
-          enemyLoopRef.current = setInterval(() => {
-            moveEnemies();
-          }, ENEMY_SPEED);
-        }
-      }, 1500);
     }
 
     return () => {
       if (gameLoopRef.current) clearInterval(gameLoopRef.current);
-      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
+    };
+  }, [gameState, nextDirection, movePlayer]);
+
+  // Start enemy movement after delay
+  useEffect(() => {
+    if (gameState === 'PLAYING') {
+      setEnemiesActive(false);
+      enemyDelayRef.current = setTimeout(() => {
+        setEnemiesActive(true);
+      }, 1500);
+    } else {
+      setEnemiesActive(false);
+    }
+
+    return () => {
       if (enemyDelayRef.current) clearTimeout(enemyDelayRef.current);
     };
-  }, [gameState, nextDirection, playerPos, enemies]);
+  }, [gameState]);
+
+  // Enemy movement loop
+  useEffect(() => {
+    if (gameState === 'PLAYING' && enemiesActive) {
+      enemyLoopRef.current = setInterval(() => {
+        moveEnemies();
+      }, ENEMY_SPEED);
+    }
+
+    return () => {
+      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
+    };
+  }, [gameState, enemiesActive, moveEnemies]);
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
