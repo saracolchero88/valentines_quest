@@ -276,12 +276,12 @@ export default function ValentineGame() {
                   ]}
                 >
                   {isPlayer && gameState === 'PLAYING' && (
-                    <View style={styles.spriteContainer}>
+                    <View style={[styles.spriteContainer, { backgroundColor: 'rgba(0, 255, 0, 0.3)' }]}>
                       <Text style={styles.sprite}>👨</Text>
                     </View>
                   )}
                   {isGirlfriend && (
-                    <View style={styles.spriteContainer}>
+                    <View style={[styles.spriteContainer, { backgroundColor: 'rgba(255, 105, 180, 0.4)' }]}>
                       <Text style={styles.sprite}>👩</Text>
                     </View>
                   )}
