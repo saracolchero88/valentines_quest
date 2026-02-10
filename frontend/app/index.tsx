@@ -211,9 +211,12 @@ export default function ValentineGame() {
         }
       }, GAME_SPEED);
 
-      enemyLoopRef.current = setInterval(() => {
-        moveEnemies();
-      }, ENEMY_SPEED);
+      // Give player 2 seconds before enemies start chasing
+      setTimeout(() => {
+        enemyLoopRef.current = setInterval(() => {
+          moveEnemies();
+        }, ENEMY_SPEED);
+      }, 2000);
     }
 
     return () => {
