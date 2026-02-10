@@ -205,18 +205,21 @@ export default function ValentineGame() {
   // Game loop
   useEffect(() => {
     if (gameState === 'PLAYING') {
+      // Player movement loop
       gameLoopRef.current = setInterval(() => {
         if (nextDirection) {
           movePlayer(nextDirection);
         }
       }, GAME_SPEED);
 
-      // Give player 3 seconds before enemies start chasing
+      // Enemy movement loop - reduced delay to 1.5 seconds
       enemyDelayRef.current = setTimeout(() => {
-        enemyLoopRef.current = setInterval(() => {
-          moveEnemies();
-        }, ENEMY_SPEED);
-      }, 3000);
+        if (gameState === 'PLAYING') {
+          enemyLoopRef.current = setInterval(() => {
+            moveEnemies();
+          }, ENEMY_SPEED);
+        }
+      }, 1500);
     }
 
     return () => {
@@ -224,7 +227,7 @@ export default function ValentineGame() {
       if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
       if (enemyDelayRef.current) clearTimeout(enemyDelayRef.current);
     };
-  }, [gameState, nextDirection, movePlayer, moveEnemies]);
+  }, [gameState, nextDirection, playerPos, enemies]);
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
