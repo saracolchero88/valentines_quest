@@ -34,6 +34,7 @@ const GIRLFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a
 
 export default function ValentineGame() {
   // Game state
+  const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
   const [girlfriendPos] = useState({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
   const [enemies, setEnemies] = useState([]);
