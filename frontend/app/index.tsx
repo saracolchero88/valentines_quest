@@ -226,34 +226,19 @@ export default function ValentineGame() {
     };
   }, [gameState, nextDirection, movePlayer]);
 
-  // Start enemy movement after delay
+  // Enemy movement loop - NO DELAY, starts immediately with level-based speed
   useEffect(() => {
     if (gameState === 'PLAYING') {
-      setEnemiesActive(false);
-      enemyDelayRef.current = setTimeout(() => {
-        setEnemiesActive(true);
-      }, 1500);
-    } else {
-      setEnemiesActive(false);
-    }
-
-    return () => {
-      if (enemyDelayRef.current) clearTimeout(enemyDelayRef.current);
-    };
-  }, [gameState]);
-
-  // Enemy movement loop
-  useEffect(() => {
-    if (gameState === 'PLAYING' && enemiesActive) {
+      const currentLevelConfig = LEVEL_CONFIG[level];
       enemyLoopRef.current = setInterval(() => {
         moveEnemies();
-      }, ENEMY_SPEED);
+      }, currentLevelConfig.enemySpeed);
     }
 
     return () => {
       if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
     };
-  }, [gameState, enemiesActive, moveEnemies]);
+  }, [gameState, level, moveEnemies]);
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
