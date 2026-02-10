@@ -406,10 +406,7 @@ export default function ValentineGame() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>💔 Caught!</Text>
             <Text style={styles.modalText}>
-              The UC3M laptop got you!
-            </Text>
-            <Text style={styles.modalStats}>
-              Flowers collected: {flowersCollected}/5
+              The UC3M laptop caught you and you have to do work for Uni now. You won&apos;t get to your valentine in time!
             </Text>
             <TouchableOpacity style={styles.button} onPress={restartGame}>
               <Text style={styles.buttonText}>Try Again</Text>
