@@ -246,6 +246,8 @@ export default function ValentineGame() {
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
+    // Move immediately when button is pressed
+    movePlayer(direction);
   };
 
   const startGame = () => {
