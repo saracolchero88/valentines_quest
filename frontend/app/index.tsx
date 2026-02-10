@@ -248,8 +248,16 @@ export default function ValentineGame() {
     setGameState('PLAYING');
     setNextDirection(null);
     setShowKiss(false);
-    setEnemiesActive(false);
-    initializeGame();
+    setLevel(1);
+  };
+
+  const nextLevel = () => {
+    setLevel(prev => prev + 1);
+    setPlayerPos({ x: 1, y: 1 });
+    setFlowersCollected(0);
+    setGameState('PLAYING');
+    setNextDirection(null);
+    setShowKiss(false);
   };
 
   const restartGame = () => {
@@ -258,8 +266,7 @@ export default function ValentineGame() {
     setGameState('START');
     setNextDirection(null);
     setShowKiss(false);
-    setEnemiesActive(false);
-    initializeGame();
+    setLevel(1);
   };
 
   return (
