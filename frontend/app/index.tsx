@@ -270,11 +270,10 @@ export default function ValentineGame() {
   const restartGame = () => {
     setPlayerPos({ x: 1, y: 1 });
     setFlowersCollected(0);
-    setGameState('START');
     setNextDirection(null);
     setShowKiss(false);
     setLevel(1);
-    initializeGame();
+    setGameState('START');
   };
 
   return (
