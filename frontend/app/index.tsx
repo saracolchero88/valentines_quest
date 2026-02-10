@@ -420,7 +420,7 @@ export default function ValentineGame() {
         </View>
       </Modal>
 
-      {/* Win Screen with Avatar Images */}
+      {/* Win Screen with Level-Based Messages */}
       <Modal visible={gameState === 'WIN'} transparent animationType="fade">
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
@@ -444,15 +444,20 @@ export default function ValentineGame() {
               </View>
             )}
             <Text style={styles.winTitle}>
-              Thank you for being{'\n'}my valentine
+              {LEVEL_CONFIG[level].message}
             </Text>
-            <Text style={styles.loveMessage}>I love you</Text>
             <Text style={styles.winStats}>
               🌹 Collected all {flowersCollected} flowers!
             </Text>
-            <TouchableOpacity style={styles.button} onPress={restartGame}>
-              <Text style={styles.buttonText}>Play Again</Text>
-            </TouchableOpacity>
+            {level < 3 ? (
+              <TouchableOpacity style={styles.button} onPress={nextLevel}>
+                <Text style={styles.buttonText}>Next Challenge</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity style={styles.button} onPress={restartGame}>
+                <Text style={styles.buttonText}>Play Again</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </View>
       </Modal>
