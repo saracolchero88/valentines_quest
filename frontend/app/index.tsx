@@ -108,10 +108,12 @@ export default function ValentineGame() {
     setEnemies(newEnemies);
   }, [girlfriendPos.x, girlfriendPos.y, level]);
 
-  // Initialize maze
+  // Initialize maze when level changes or game starts/restarts
   useEffect(() => {
-    initializeGame();
-  }, [initializeGame]);
+    if (gameState === 'PLAYING') {
+      initializeGame();
+    }
+  }, [initializeGame, level, gameState]);
 
   const movePlayer = useCallback((direction) => {
     if (!direction) return;
