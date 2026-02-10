@@ -18,10 +18,14 @@ const CELL_SIZE = Math.floor(Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT -
 
 // Game constants
 const GAME_SPEED = 400; // Move every 400ms
-const ENEMY_SPEED = 600; // Enemies much slower (hard difficulty but fair)
-const NUM_ENEMIES = 3; // Reduced to 3 enemies
-const NUM_FLOWERS = 7; // Slightly fewer flowers on board
-const FLOWERS_TO_WIN = 5;
+const NUM_ENEMIES = 3; // 3 enemies
+
+// Level configurations
+const LEVEL_CONFIG = {
+  1: { flowers: 5, enemySpeed: 600, message: "Only 5 flowers? I want more!" },
+  2: { flowers: 7, enemySpeed: 400, message: "Hmm... Still not good enough. Try again" },
+  3: { flowers: 10, enemySpeed: 250, message: "Thank you for being my valentine. I love you" }
+};
 
 // Avatar images - will be loaded from URLs
 const BOYFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a373f-063f-44b6-ae09-ade04f65be80/artifacts/7a0vegos_avatar_alejandro-Photoroom.png';
@@ -29,6 +33,7 @@ const GIRLFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a
 
 export default function ValentineGame() {
   // Game state
+  const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
   const [girlfriendPos] = useState({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
   const [enemies, setEnemies] = useState([]);
@@ -38,11 +43,9 @@ export default function ValentineGame() {
   const [gameState, setGameState] = useState('START');
   const [nextDirection, setNextDirection] = useState(null);
   const [showKiss, setShowKiss] = useState(false);
-  const [enemiesActive, setEnemiesActive] = useState(false);
 
   const gameLoopRef = useRef(null);
   const enemyLoopRef = useRef(null);
-  const enemyDelayRef = useRef(null);
 
   const initializeGame = useCallback(() => {
     const newWalls = new Set();
