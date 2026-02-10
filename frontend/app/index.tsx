@@ -18,14 +18,10 @@ const CELL_SIZE = Math.floor(Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT -
 
 // Game constants
 const GAME_SPEED = 400; // Move every 400ms
-const NUM_ENEMIES = 3; // 3 enemies
-
-// Level configurations
-const LEVEL_CONFIG = {
-  1: { flowers: 5, enemySpeed: 400, message: "Only 5 flowers? I want more!" },
-  2: { flowers: 7, enemySpeed: 400, message: "Hmm... Still not good enough. Try again" },
-  3: { flowers: 10, enemySpeed: 350, message: "Thank you for being my valentine. I love you" }
-};
+const ENEMY_SPEED = 600; // Enemies much slower (hard difficulty but fair)
+const NUM_ENEMIES = 3; // Reduced to 3 enemies
+const NUM_FLOWERS = 7; // Slightly fewer flowers on board
+const FLOWERS_TO_WIN = 5;
 
 // Avatar images - will be loaded from URLs
 const BOYFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a373f-063f-44b6-ae09-ade04f65be80/artifacts/7a0vegos_avatar_alejandro-Photoroom.png';
@@ -33,7 +29,6 @@ const GIRLFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a
 
 export default function ValentineGame() {
   // Game state
-  const [level, setLevel] = useState(1);
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
   const [girlfriendPos] = useState({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
   const [enemies, setEnemies] = useState([]);
@@ -43,12 +38,13 @@ export default function ValentineGame() {
   const [gameState, setGameState] = useState('START');
   const [nextDirection, setNextDirection] = useState(null);
   const [showKiss, setShowKiss] = useState(false);
+  const [enemiesActive, setEnemiesActive] = useState(false);
 
   const gameLoopRef = useRef(null);
   const enemyLoopRef = useRef(null);
+  const enemyDelayRef = useRef(null);
 
   const initializeGame = useCallback(() => {
-    const currentLevel = LEVEL_CONFIG[level];
     const newWalls = new Set();
     
     // Create maze walls (Pac-Man style)
@@ -74,9 +70,9 @@ export default function ValentineGame() {
 
     setWalls(newWalls);
 
-    // Place flowers based on current level
+    // Place flowers randomly
     const newFlowers = [];
-    while (newFlowers.length < currentLevel.flowers) {
+    while (newFlowers.length < NUM_FLOWERS) {
       const x = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const y = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const posKey = `${x},${y}`;
@@ -105,14 +101,12 @@ export default function ValentineGame() {
       }
     }
     setEnemies(newEnemies);
-  }, [girlfriendPos.x, girlfriendPos.y, level]);
+  }, [girlfriendPos.x, girlfriendPos.y]);
 
-  // Initialize maze when level changes or game starts
+  // Initialize maze
   useEffect(() => {
-    if (gameState === 'PLAYING' || gameState === 'START') {
-      initializeGame();
-    }
-  }, [initializeGame, level, gameState]);
+    initializeGame();
+  }, [initializeGame]);
 
   const movePlayer = useCallback((direction) => {
     if (!direction) return;
@@ -148,13 +142,6 @@ export default function ValentineGame() {
 
       const newPos = { x: newX, y: newY };
 
-      // Check collision with enemies IMMEDIATELY after moving
-      const hitEnemy = enemies.some(e => e.x === newX && e.y === newY);
-      if (hitEnemy) {
-        setTimeout(() => setGameState('LOSE'), 0);
-        return newPos;
-      }
-
       // Check flower collection
       const flowerIndex = flowers.findIndex(f => f.x === newX && f.y === newY);
       if (flowerIndex !== -1) {
@@ -164,16 +151,15 @@ export default function ValentineGame() {
         setFlowersCollected(c => c + 1);
       }
 
-      // Check girlfriend collision (win condition - must collect ALL flowers for current level)
-      const currentLevel = LEVEL_CONFIG[level];
-      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= currentLevel.flowers) {
+      // Check girlfriend collision (win condition)
+      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= FLOWERS_TO_WIN) {
         setGameState('WIN');
         setShowKiss(true);
       }
 
       return newPos;
     });
-  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected, level, enemies]);
+  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected]);
 
   const moveEnemies = useCallback(() => {
     setEnemies(prevEnemies => {
@@ -217,65 +203,72 @@ export default function ValentineGame() {
     });
   }, [playerPos.x, playerPos.y, walls]);
 
-  // Game loop - Player movement (continuous movement while holding direction)
+  // Game loop - Player movement
   useEffect(() => {
     if (gameState === 'PLAYING') {
       gameLoopRef.current = setInterval(() => {
-        // This will be called every GAME_SPEED ms for continuous movement
+        if (nextDirection) {
+          movePlayer(nextDirection);
+        }
       }, GAME_SPEED);
     }
 
     return () => {
       if (gameLoopRef.current) clearInterval(gameLoopRef.current);
     };
-  }, [gameState]);
+  }, [gameState, nextDirection, movePlayer]);
 
-  // Enemy movement loop - NO DELAY, starts immediately
+  // Start enemy movement after delay
   useEffect(() => {
     if (gameState === 'PLAYING') {
-      const currentLevel = LEVEL_CONFIG[level];
+      setEnemiesActive(false);
+      enemyDelayRef.current = setTimeout(() => {
+        setEnemiesActive(true);
+      }, 1500);
+    } else {
+      setEnemiesActive(false);
+    }
+
+    return () => {
+      if (enemyDelayRef.current) clearTimeout(enemyDelayRef.current);
+    };
+  }, [gameState]);
+
+  // Enemy movement loop
+  useEffect(() => {
+    if (gameState === 'PLAYING' && enemiesActive) {
       enemyLoopRef.current = setInterval(() => {
         moveEnemies();
-      }, currentLevel.enemySpeed);
+      }, ENEMY_SPEED);
     }
 
     return () => {
       if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
     };
-  }, [gameState, level, moveEnemies]);
+  }, [gameState, enemiesActive, moveEnemies]);
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
-    // Move immediately when button is pressed
-    movePlayer(direction);
   };
 
   const startGame = () => {
     setPlayerPos({ x: 1, y: 1 });
     setFlowersCollected(0);
+    setGameState('PLAYING');
     setNextDirection(null);
     setShowKiss(false);
-    setLevel(1);
-    setGameState('PLAYING');
-  };
-
-  const nextLevel = () => {
-    const newLevel = level + 1;
-    setLevel(newLevel);
-    setPlayerPos({ x: 1, y: 1 });
-    setFlowersCollected(0);
-    setNextDirection(null);
-    setShowKiss(false);
-    setGameState('PLAYING');
+    setEnemiesActive(false);
+    initializeGame();
   };
 
   const restartGame = () => {
     setPlayerPos({ x: 1, y: 1 });
     setFlowersCollected(0);
+    setGameState('START');
     setNextDirection(null);
     setShowKiss(false);
-    setLevel(1);
-    setGameState('START');
+    setEnemiesActive(false);
+    initializeGame();
   };
 
   return (
@@ -286,8 +279,8 @@ export default function ValentineGame() {
       <View style={styles.header}>
         <Text style={styles.title}>💝 Valentine&apos;s Quest</Text>
         <View style={styles.statsContainer}>
-          <Text style={styles.stats}>🌹 {flowersCollected}/{LEVEL_CONFIG[level].flowers}</Text>
-          {flowersCollected >= LEVEL_CONFIG[level].flowers && (
+          <Text style={styles.stats}>🌹 {flowersCollected}/{FLOWERS_TO_WIN}</Text>
+          {flowersCollected >= FLOWERS_TO_WIN && (
             <Text style={styles.readyText}>✨ Ready to meet! ✨</Text>
           )}
         </View>
@@ -398,7 +391,7 @@ export default function ValentineGame() {
               Do you still love her? Show it!
             </Text>
             <Text style={styles.modalInstructions}>
-              🌹 Collect flowers{'\n'}
+              🌹 Collect 5 flowers{'\n'}
               💻 Avoid UC3M laptops{'\n'}
               💕 Find your valentine!
             </Text>
@@ -415,7 +408,10 @@ export default function ValentineGame() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>💔 Caught!</Text>
             <Text style={styles.modalText}>
-              The UC3M laptop caught you and you have to do work for Uni now. You won&apos;t get to your valentine in time!
+              The UC3M laptop got you!
+            </Text>
+            <Text style={styles.modalStats}>
+              Flowers collected: {flowersCollected}/5
             </Text>
             <TouchableOpacity style={styles.button} onPress={restartGame}>
               <Text style={styles.buttonText}>Try Again</Text>
@@ -424,7 +420,7 @@ export default function ValentineGame() {
         </View>
       </Modal>
 
-      {/* Win Screen with Level-Based Messages */}
+      {/* Win Screen with Avatar Images */}
       <Modal visible={gameState === 'WIN'} transparent animationType="fade">
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
@@ -448,20 +444,15 @@ export default function ValentineGame() {
               </View>
             )}
             <Text style={styles.winTitle}>
-              {LEVEL_CONFIG[level].message}
+              Thank you for being{'\n'}my valentine
             </Text>
+            <Text style={styles.loveMessage}>I love you</Text>
             <Text style={styles.winStats}>
               🌹 Collected all {flowersCollected} flowers!
             </Text>
-            {level < 3 ? (
-              <TouchableOpacity style={styles.button} onPress={nextLevel}>
-                <Text style={styles.buttonText}>Next Challenge</Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity style={styles.button} onPress={restartGame}>
-                <Text style={styles.buttonText}>Play Again</Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity style={styles.button} onPress={restartGame}>
+              <Text style={styles.buttonText}>Play Again</Text>
+            </TouchableOpacity>
           </View>
         </View>
       </Modal>
