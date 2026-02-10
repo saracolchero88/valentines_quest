@@ -451,6 +451,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#1a1a2e',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 0.5,
+    borderColor: '#0f0f1a',
   },
   wall: {
     backgroundColor: '#4a0e4e',
@@ -462,10 +464,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sprite: {
-    fontSize: CELL_SIZE * 0.7,
+    fontSize: CELL_SIZE * 0.8,
   },
   flowerSprite: {
-    fontSize: CELL_SIZE * 0.6,
+    fontSize: CELL_SIZE * 0.7,
   },
   controls: {
     marginTop: 20,
