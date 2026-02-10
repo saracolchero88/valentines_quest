@@ -5,10 +5,10 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
-  Image,
   Modal,
   Platform,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
