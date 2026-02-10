@@ -167,7 +167,7 @@ export default function ValentineGame() {
 
       return newPos;
     });
-  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected]);
+  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected, level]);
 
   const moveEnemies = useCallback(() => {
     setEnemies(prevEnemies => {
