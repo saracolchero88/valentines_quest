@@ -38,12 +38,7 @@ export default function ValentineGame() {
   const gameLoopRef = useRef(null);
   const enemyLoopRef = useRef(null);
 
-  // Initialize maze
-  useEffect(() => {
-    initializeGame();
-  }, []);
-
-  const initializeGame = () => {
+  const initializeGame = useCallback(() => {
     const newWalls = new Set();
     
     // Create maze walls (Pac-Man style)
@@ -101,7 +96,12 @@ export default function ValentineGame() {
       }
     }
     setEnemies(newEnemies);
-  };
+  }, [girlfriendPos.x, girlfriendPos.y]);
+
+  // Initialize maze
+  useEffect(() => {
+    initializeGame();
+  }, [initializeGame]);
 
   // Game loop
   useEffect(() => {
