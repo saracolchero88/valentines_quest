@@ -77,9 +77,9 @@ export default function ValentineGame() {
 
     setWalls(newWalls);
 
-    // Place flowers randomly
+    // Place flowers randomly based on current level
     const newFlowers = [];
-    while (newFlowers.length < NUM_FLOWERS) {
+    while (newFlowers.length < currentLevelConfig.flowers) {
       const x = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const y = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const posKey = `${x},${y}`;
