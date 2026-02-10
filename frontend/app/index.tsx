@@ -246,7 +246,7 @@ export default function ValentineGame() {
       
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>💝 Valentine's Quest</Text>
+        <Text style={styles.title}>💝 Valentine&apos;s Quest</Text>
         <View style={styles.statsContainer}>
           <Text style={styles.stats}>🌹 {flowersCollected}/{FLOWERS_TO_WIN}</Text>
           {flowersCollected >= FLOWERS_TO_WIN && (
