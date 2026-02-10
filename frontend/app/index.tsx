@@ -155,15 +155,16 @@ export default function ValentineGame() {
         setFlowersCollected(c => c + 1);
       }
 
-      // Check girlfriend collision (win condition)
-      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= FLOWERS_TO_WIN) {
+      // Check girlfriend collision (win condition - must collect ALL flowers for current level)
+      const currentLevel = LEVEL_CONFIG[level];
+      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= currentLevel.flowers) {
         setGameState('WIN');
         setShowKiss(true);
       }
 
       return newPos;
     });
-  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected]);
+  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected, level]);
 
   const moveEnemies = useCallback(() => {
     setEnemies(prevEnemies => {
