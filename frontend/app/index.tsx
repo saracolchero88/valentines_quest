@@ -259,13 +259,13 @@ export default function ValentineGame() {
   };
 
   const nextLevel = () => {
-    setLevel(prev => prev + 1);
+    const newLevel = level + 1;
+    setLevel(newLevel);
     setPlayerPos({ x: 1, y: 1 });
     setFlowersCollected(0);
-    setGameState('PLAYING');
     setNextDirection(null);
     setShowKiss(false);
-    initializeGame();
+    setGameState('PLAYING');
   };
 
   const restartGame = () => {
