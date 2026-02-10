@@ -281,12 +281,20 @@ export default function ValentineGame() {
                 >
                   {isPlayer && gameState === 'PLAYING' && (
                     <View style={[styles.spriteContainer, { backgroundColor: '#00ff00' }]}>
-                      <Text style={styles.sprite}>🧑</Text>
+                      <Image 
+                        source={{ uri: BOYFRIEND_IMAGE_URL }}
+                        style={styles.avatarImage}
+                        resizeMode="contain"
+                      />
                     </View>
                   )}
                   {isGirlfriend && (
                     <View style={[styles.spriteContainer, { backgroundColor: '#ff1493' }]}>
-                      <Text style={styles.sprite}>💃</Text>
+                      <Image 
+                        source={{ uri: GIRLFRIEND_IMAGE_URL }}
+                        style={styles.avatarImage}
+                        resizeMode="contain"
+                      />
                     </View>
                   )}
                   {isEnemy && gameState === 'PLAYING' && (
