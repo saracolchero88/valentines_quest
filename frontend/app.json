@@ -45,6 +45,12 @@
         "projectId": "2c0fe140-5447-40b2-8e19-92e75d28447b"
       }
     },
-    "owner": "sara_88"
+    "owner": "sara_88",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/2c0fe140-5447-40b2-8e19-92e75d28447b"
+    }
   }
 }
