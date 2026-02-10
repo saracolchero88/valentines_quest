@@ -391,7 +391,7 @@ export default function ValentineGame() {
               Do you still love her? Show it!
             </Text>
             <Text style={styles.modalInstructions}>
-              🌹 Collect 5 flowers{'\n'}
+              🌹 Collect flowers{'\n'}
               💻 Avoid UC3M laptops{'\n'}
               💕 Find your valentine!
             </Text>
