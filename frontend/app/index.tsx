@@ -494,6 +494,10 @@ const styles = StyleSheet.create({
   flowerSprite: {
     fontSize: CELL_SIZE * 0.7,
   },
+  avatarImage: {
+    width: '90%',
+    height: '90%',
+  },
   controls: {
     marginTop: 20,
     alignItems: 'center',
