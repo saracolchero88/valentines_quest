@@ -409,17 +409,19 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#1a0a1f',
     alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? 50 : 30,
+    paddingTop: Platform.OS === 'ios' ? 40 : 20,
+    paddingBottom: 10,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
+    paddingHorizontal: 10,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#ff69b4',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   statsContainer: {
     alignItems: 'center',
