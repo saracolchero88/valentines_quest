@@ -44,7 +44,7 @@ export default function ValentineGame() {
   }, []);
 
   const initializeGame = () => {
-    const newWalls = new Set<string>();
+    const newWalls = new Set();
     
     // Create maze walls (Pac-Man style)
     // Outer walls
