@@ -343,7 +343,7 @@ export default function ValentineGame() {
       <Modal visible={gameState === 'START'} transparent animationType="fade">
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>💝 Valentine's Quest</Text>
+            <Text style={styles.modalTitle}>💝 Valentine&apos;s Quest</Text>
             <Text style={styles.modalText}>
               Help your boyfriend find you!
             </Text>
