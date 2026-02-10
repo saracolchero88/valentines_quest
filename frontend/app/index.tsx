@@ -13,14 +13,14 @@ import { StatusBar } from 'expo-status-bar';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SCREEN_HEIGHT = Dimensions.get('window').height;
-const GRID_SIZE = 15; // 15x15 grid
-const CELL_SIZE = Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT - 200) / GRID_SIZE);
+const GRID_SIZE = 13; // 13x13 grid for better visibility
+const CELL_SIZE = Math.floor(Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT - 250) / GRID_SIZE));
 
 // Game constants
-const GAME_SPEED = 300; // Move every 300ms (hard difficulty)
-const ENEMY_SPEED = 350; // Enemies slightly slower
-const NUM_ENEMIES = 4;
-const NUM_FLOWERS = 8; // More flowers on board
+const GAME_SPEED = 400; // Move every 400ms
+const ENEMY_SPEED = 600; // Enemies much slower (hard difficulty but fair)
+const NUM_ENEMIES = 3; // Reduced to 3 enemies
+const NUM_FLOWERS = 7; // Slightly fewer flowers on board
 const FLOWERS_TO_WIN = 5;
 
 export default function ValentineGame() {
