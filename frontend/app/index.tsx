@@ -48,6 +48,7 @@ export default function ValentineGame() {
   const enemyLoopRef = useRef(null);
 
   const initializeGame = useCallback(() => {
+    const currentLevel = LEVEL_CONFIG[level];
     const newWalls = new Set();
     
     // Create maze walls (Pac-Man style)
@@ -73,9 +74,9 @@ export default function ValentineGame() {
 
     setWalls(newWalls);
 
-    // Place flowers randomly
+    // Place flowers based on current level
     const newFlowers = [];
-    while (newFlowers.length < NUM_FLOWERS) {
+    while (newFlowers.length < currentLevel.flowers) {
       const x = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const y = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
       const posKey = `${x},${y}`;
@@ -104,7 +105,7 @@ export default function ValentineGame() {
       }
     }
     setEnemies(newEnemies);
-  }, [girlfriendPos.x, girlfriendPos.y]);
+  }, [girlfriendPos.x, girlfriendPos.y, level]);
 
   // Initialize maze
   useEffect(() => {
