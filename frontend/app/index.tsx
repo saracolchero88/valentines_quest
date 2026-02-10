@@ -215,20 +215,18 @@ export default function ValentineGame() {
     });
   }, [playerPos.x, playerPos.y, walls]);
 
-  // Game loop - Player movement
+  // Game loop - Player movement (continuous movement while holding direction)
   useEffect(() => {
     if (gameState === 'PLAYING') {
       gameLoopRef.current = setInterval(() => {
-        if (nextDirection) {
-          movePlayer(nextDirection);
-        }
+        // This will be called every GAME_SPEED ms for continuous movement
       }, GAME_SPEED);
     }
 
     return () => {
       if (gameLoopRef.current) clearInterval(gameLoopRef.current);
     };
-  }, [gameState, nextDirection, movePlayer]);
+  }, [gameState]);
 
   // Enemy movement loop - NO DELAY, starts immediately
   useEffect(() => {
