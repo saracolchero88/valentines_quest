@@ -251,11 +251,10 @@ export default function ValentineGame() {
   const startGame = () => {
     setPlayerPos({ x: 1, y: 1 });
     setFlowersCollected(0);
-    setGameState('PLAYING');
     setNextDirection(null);
     setShowKiss(false);
     setLevel(1);
-    initializeGame();
+    setGameState('PLAYING');
   };
 
   const nextLevel = () => {
