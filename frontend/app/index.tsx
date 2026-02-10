@@ -146,6 +146,13 @@ export default function ValentineGame() {
 
       const newPos = { x: newX, y: newY };
 
+      // Check collision with enemies IMMEDIATELY after moving
+      const hitEnemy = enemies.some(e => e.x === newX && e.y === newY);
+      if (hitEnemy) {
+        setTimeout(() => setGameState('LOSE'), 0);
+        return newPos;
+      }
+
       // Check flower collection
       const flowerIndex = flowers.findIndex(f => f.x === newX && f.y === newY);
       if (flowerIndex !== -1) {
@@ -164,7 +171,7 @@ export default function ValentineGame() {
 
       return newPos;
     });
-  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected, level]);
+  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected, level, enemies]);
 
   const moveEnemies = useCallback(() => {
     setEnemies(prevEnemies => {
