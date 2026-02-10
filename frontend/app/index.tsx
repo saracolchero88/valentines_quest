@@ -108,7 +108,7 @@ export default function ValentineGame() {
       }
     }
     setEnemies(newEnemies);
-  }, [girlfriendPos.x, girlfriendPos.y]);
+  }, [girlfriendPos.x, girlfriendPos.y, level]);
 
   // Initialize maze
   useEffect(() => {
