@@ -44,11 +44,9 @@ export default function ValentineGame() {
   const [gameState, setGameState] = useState('START');
   const [nextDirection, setNextDirection] = useState(null);
   const [showKiss, setShowKiss] = useState(false);
-  const [enemiesActive, setEnemiesActive] = useState(false);
 
   const gameLoopRef = useRef(null);
   const enemyLoopRef = useRef(null);
-  const enemyDelayRef = useRef(null);
 
   const initializeGame = useCallback(() => {
     const currentLevelConfig = LEVEL_CONFIG[level];
