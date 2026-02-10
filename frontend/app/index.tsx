@@ -23,6 +23,10 @@ const NUM_ENEMIES = 3; // Reduced to 3 enemies
 const NUM_FLOWERS = 7; // Slightly fewer flowers on board
 const FLOWERS_TO_WIN = 5;
 
+// Avatar images - will be loaded from URLs
+const BOYFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a373f-063f-44b6-ae09-ade04f65be80/artifacts/7a0vegos_avatar_alejandro-Photoroom.png';
+const GIRLFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a373f-063f-44b6-ae09-ade04f65be80/artifacts/k6w0al1r_avatar_sara-Photoroom.png';
+
 export default function ValentineGame() {
   // Game state
   const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
