@@ -401,12 +401,14 @@ export default function ValentineGame() {
                   <Image 
                     source={{ uri: BOYFRIEND_IMAGE_URL }}
                     style={styles.winAvatar}
-                    resizeMode="contain"
+                    contentFit="contain"
+                    cachePolicy="memory-disk"
                   />
                   <Image 
                     source={{ uri: GIRLFRIEND_IMAGE_URL }}
                     style={styles.winAvatar}
-                    resizeMode="contain"
+                    contentFit="contain"
+                    cachePolicy="memory-disk"
                   />
                 </View>
                 <Text style={styles.hearts}>💕 ❤️ 💖 ❤️ 💕</Text>
