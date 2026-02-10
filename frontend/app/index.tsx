@@ -18,10 +18,15 @@ const CELL_SIZE = Math.floor(Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT -
 
 // Game constants
 const GAME_SPEED = 400; // Move every 400ms
-const ENEMY_SPEED = 600; // Enemies much slower (hard difficulty but fair)
-const NUM_ENEMIES = 3; // Reduced to 3 enemies
-const NUM_FLOWERS = 7; // Slightly fewer flowers on board
-const FLOWERS_TO_WIN = 5;
+
+// Level configurations
+const LEVEL_CONFIG = {
+  1: { flowers: 5, enemySpeed: 400, message: "Only 5 flowers? I want more!" },
+  2: { flowers: 7, enemySpeed: 400, message: "Hmm... Still not good enough. Try again" },
+  3: { flowers: 10, enemySpeed: 350, message: "Thank you for being my valentine. I love you" }
+};
+
+const NUM_ENEMIES = 3;
 
 // Avatar images - will be loaded from URLs
 const BOYFRIEND_IMAGE_URL = 'https://customer-assets.emergentagent.com/job_a75a373f-063f-44b6-ae09-ade04f65be80/artifacts/7a0vegos_avatar_alejandro-Photoroom.png';
