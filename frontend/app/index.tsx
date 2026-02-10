@@ -218,7 +218,7 @@ export default function ValentineGame() {
     });
   };
 
-  const handleDirectionPress = (direction: Direction) => {
+  const handleDirectionPress = (direction) => {
     setNextDirection(direction);
   };
 
