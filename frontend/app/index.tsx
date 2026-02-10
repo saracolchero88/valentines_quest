@@ -389,13 +389,24 @@ export default function ValentineGame() {
         </View>
       </Modal>
 
-      {/* Win Screen with Kiss Animation */}
+      {/* Win Screen with Avatar Images */}
       <Modal visible={gameState === 'WIN'} transparent animationType="fade">
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
             {showKiss && (
               <View style={styles.kissContainer}>
-                <Text style={styles.kissEmoji}>💏</Text>
+                <View style={styles.avatarsRow}>
+                  <Image 
+                    source={{ uri: BOYFRIEND_IMAGE_URL }}
+                    style={styles.winAvatar}
+                    resizeMode="contain"
+                  />
+                  <Image 
+                    source={{ uri: GIRLFRIEND_IMAGE_URL }}
+                    style={styles.winAvatar}
+                    resizeMode="contain"
+                  />
+                </View>
                 <Text style={styles.hearts}>💕 ❤️ 💖 ❤️ 💕</Text>
               </View>
             )}
