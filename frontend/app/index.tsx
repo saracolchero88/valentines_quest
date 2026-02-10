@@ -21,9 +21,9 @@ const GAME_SPEED = 400; // Move every 400ms
 
 // Level configurations
 const LEVEL_CONFIG = {
-  1: { flowers: 5, enemySpeed: 400, message: "Only 5 flowers? I want more!" },
+  1: { flowers: 5, enemySpeed: 425, message: "Only 5 flowers? I want more!" },
   2: { flowers: 7, enemySpeed: 400, message: "Hmm... Still not good enough. Try again" },
-  3: { flowers: 10, enemySpeed: 400, message: "Thank you for being my valentine. I love you" }
+  3: { flowers: 10, enemySpeed: 375, message: "Thank you for being my valentine. I love you" }
 };
 
 const NUM_ENEMIES = 3;
