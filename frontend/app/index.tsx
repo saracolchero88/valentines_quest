@@ -1,16 +1,412 @@
-import { Text, View, StyleSheet, Image } from "react-native";
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Dimensions,
+  Image,
+  Modal,
+  Platform,
+} from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
-const EXPO_PUBLIC_BACKEND_URL = process.env.EXPO_PUBLIC_BACKEND_URL;
+const SCREEN_WIDTH = Dimensions.get('window').width;
+const SCREEN_HEIGHT = Dimensions.get('window').height;
+const GRID_SIZE = 15; // 15x15 grid
+const CELL_SIZE = Math.min(SCREEN_WIDTH / GRID_SIZE, (SCREEN_HEIGHT - 200) / GRID_SIZE);
 
-export default function Index() {
-  console.log(EXPO_PUBLIC_BACKEND_URL, "EXPO_PUBLIC_BACKEND_URL");
+// Game constants
+const GAME_SPEED = 300; // Move every 300ms (hard difficulty)
+const ENEMY_SPEED = 350; // Enemies slightly slower
+const NUM_ENEMIES = 4;
+const NUM_FLOWERS = 8; // More flowers on board
+const FLOWERS_TO_WIN = 5;
+
+type Position = { x: number; y: number };
+type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | null;
+
+// Base64 encoded avatars will be loaded from files
+const BOYFRIEND_AVATAR = require('../assets/boyfriend.png');
+const GIRLFRIEND_AVATAR = require('../assets/girlfriend.png');
+
+export default function ValentineGame() {
+  // Game state
+  const [playerPos, setPlayerPos] = useState<Position>({ x: 1, y: 1 });
+  const [girlfriendPos] = useState<Position>({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
+  const [enemies, setEnemies] = useState<Position[]>([]);
+  const [flowers, setFlowers] = useState<Position[]>([]);
+  const [walls, setWalls] = useState<Set<string>>(new Set());
+  const [flowersCollected, setFlowersCollected] = useState(0);
+  const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'WIN' | 'LOSE'>('START');
+  const [nextDirection, setNextDirection] = useState<Direction>(null);
+  const [showKiss, setShowKiss] = useState(false);
+
+  const gameLoopRef = useRef<NodeJS.Timeout | null>(null);
+  const enemyLoopRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Initialize maze
+  useEffect(() => {
+    initializeGame();
+  }, []);
+
+  const initializeGame = () => {
+    const newWalls = new Set<string>();
+    
+    // Create maze walls (Pac-Man style)
+    // Outer walls
+    for (let i = 0; i < GRID_SIZE; i++) {
+      newWalls.add(`0,${i}`);
+      newWalls.add(`${GRID_SIZE - 1},${i}`);
+      newWalls.add(`${i},0`);
+      newWalls.add(`${i},${GRID_SIZE - 1}`);
+    }
+
+    // Internal walls pattern
+    for (let x = 2; x < GRID_SIZE - 2; x += 3) {
+      for (let y = 2; y < GRID_SIZE - 2; y += 3) {
+        newWalls.add(`${x},${y}`);
+        if (Math.random() > 0.5) {
+          newWalls.add(`${x + 1},${y}`);
+        } else {
+          newWalls.add(`${x},${y + 1}`);
+        }
+      }
+    }
+
+    setWalls(newWalls);
+
+    // Place flowers randomly
+    const newFlowers: Position[] = [];
+    while (newFlowers.length < NUM_FLOWERS) {
+      const x = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+      const y = Math.floor(Math.random() * (GRID_SIZE - 2)) + 1;
+      const posKey = `${x},${y}`;
+      
+      if (!newWalls.has(posKey) && 
+          !(x === 1 && y === 1) && 
+          !(x === girlfriendPos.x && y === girlfriendPos.y) &&
+          !newFlowers.some(f => f.x === x && f.y === y)) {
+        newFlowers.push({ x, y });
+      }
+    }
+    setFlowers(newFlowers);
+
+    // Place enemies
+    const newEnemies: Position[] = [];
+    const spawnPoints = [
+      { x: GRID_SIZE - 3, y: 1 },
+      { x: 1, y: GRID_SIZE - 3 },
+      { x: Math.floor(GRID_SIZE / 2), y: 1 },
+      { x: Math.floor(GRID_SIZE / 2), y: GRID_SIZE - 2 },
+    ];
+
+    for (let i = 0; i < NUM_ENEMIES; i++) {
+      const spawn = spawnPoints[i];
+      if (!newWalls.has(`${spawn.x},${spawn.y}`)) {
+        newEnemies.push(spawn);
+      }
+    }
+    setEnemies(newEnemies);
+  };
+
+  // Game loop
+  useEffect(() => {
+    if (gameState === 'PLAYING') {
+      gameLoopRef.current = setInterval(() => {
+        if (nextDirection) {
+          movePlayer(nextDirection);
+        }
+      }, GAME_SPEED);
+
+      enemyLoopRef.current = setInterval(() => {
+        moveEnemies();
+      }, ENEMY_SPEED);
+    }
+
+    return () => {
+      if (gameLoopRef.current) clearInterval(gameLoopRef.current);
+      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
+    };
+  }, [gameState, nextDirection, playerPos, enemies]);
+
+  const movePlayer = (direction: Direction) => {
+    if (!direction) return;
+
+    setPlayerPos(prev => {
+      let newX = prev.x;
+      let newY = prev.y;
+
+      switch (direction) {
+        case 'UP':
+          newY = prev.y - 1;
+          break;
+        case 'DOWN':
+          newY = prev.y + 1;
+          break;
+        case 'LEFT':
+          newX = prev.x - 1;
+          break;
+        case 'RIGHT':
+          newX = prev.x + 1;
+          break;
+      }
+
+      // Check wall collision
+      if (walls.has(`${newX},${newY}`)) {
+        return prev;
+      }
+
+      // Check boundaries
+      if (newX < 0 || newX >= GRID_SIZE || newY < 0 || newY >= GRID_SIZE) {
+        return prev;
+      }
+
+      const newPos = { x: newX, y: newY };
+
+      // Check flower collection
+      const flowerIndex = flowers.findIndex(f => f.x === newX && f.y === newY);
+      if (flowerIndex !== -1) {
+        const newFlowers = [...flowers];
+        newFlowers.splice(flowerIndex, 1);
+        setFlowers(newFlowers);
+        setFlowersCollected(c => c + 1);
+      }
+
+      // Check girlfriend collision (win condition)
+      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= FLOWERS_TO_WIN) {
+        setGameState('WIN');
+        setShowKiss(true);
+      }
+
+      return newPos;
+    });
+  };
+
+  const moveEnemies = () => {
+    setEnemies(prevEnemies => {
+      return prevEnemies.map(enemy => {
+        // Simple chase AI - move towards player
+        const dx = playerPos.x - enemy.x;
+        const dy = playerPos.y - enemy.y;
+
+        let newX = enemy.x;
+        let newY = enemy.y;
+
+        // Prioritize larger distance
+        if (Math.abs(dx) > Math.abs(dy)) {
+          newX = enemy.x + (dx > 0 ? 1 : -1);
+          if (walls.has(`${newX},${newY}`)) {
+            newX = enemy.x;
+            newY = enemy.y + (dy > 0 ? 1 : -1);
+          }
+        } else {
+          newY = enemy.y + (dy > 0 ? 1 : -1);
+          if (walls.has(`${newX},${newY}`)) {
+            newY = enemy.y;
+            newX = enemy.x + (dx > 0 ? 1 : -1);
+          }
+        }
+
+        // Final wall check
+        if (walls.has(`${newX},${newY}`)) {
+          return enemy;
+        }
+
+        const newPos = { x: newX, y: newY };
+
+        // Check collision with player
+        if (newX === playerPos.x && newY === playerPos.y) {
+          setTimeout(() => setGameState('LOSE'), 0);
+        }
+
+        return newPos;
+      });
+    });
+  };
+
+  const handleDirectionPress = (direction: Direction) => {
+    setNextDirection(direction);
+  };
+
+  const startGame = () => {
+    setPlayerPos({ x: 1, y: 1 });
+    setFlowersCollected(0);
+    setGameState('PLAYING');
+    setNextDirection(null);
+    setShowKiss(false);
+    initializeGame();
+  };
+
+  const restartGame = () => {
+    setPlayerPos({ x: 1, y: 1 });
+    setFlowersCollected(0);
+    setGameState('START');
+    setNextDirection(null);
+    setShowKiss(false);
+    initializeGame();
+  };
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require("../assets/images/app-image.png")}
-        style={styles.image}
-      />
+      <StatusBar style="light" />
+      
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.title}>💝 Valentine's Quest</Text>
+        <View style={styles.statsContainer}>
+          <Text style={styles.stats}>🌹 {flowersCollected}/{FLOWERS_TO_WIN}</Text>
+          {flowersCollected >= FLOWERS_TO_WIN && (
+            <Text style={styles.readyText}>✨ Ready to meet! ✨</Text>
+          )}
+        </View>
+      </View>
+
+      {/* Game Board */}
+      <View style={styles.gameBoard}>
+        {/* Render grid */}
+        {Array.from({ length: GRID_SIZE }).map((_, y) => (
+          <View key={y} style={styles.row}>
+            {Array.from({ length: GRID_SIZE }).map((_, x) => {
+              const isWall = walls.has(`${x},${y}`);
+              const isPlayer = playerPos.x === x && playerPos.y === y;
+              const isGirlfriend = girlfriendPos.x === x && girlfriendPos.y === y;
+              const isEnemy = enemies.some(e => e.x === x && e.y === y);
+              const isFlower = flowers.some(f => f.x === x && f.y === y);
+
+              return (
+                <View
+                  key={x}
+                  style={[
+                    styles.cell,
+                    isWall && styles.wall,
+                  ]}
+                >
+                  {isPlayer && gameState === 'PLAYING' && (
+                    <View style={styles.spriteContainer}>
+                      <Text style={styles.sprite}>👨</Text>
+                    </View>
+                  )}
+                  {isGirlfriend && (
+                    <View style={styles.spriteContainer}>
+                      <Text style={styles.sprite}>👩</Text>
+                    </View>
+                  )}
+                  {isEnemy && gameState === 'PLAYING' && (
+                    <View style={styles.spriteContainer}>
+                      <Text style={styles.sprite}>💻</Text>
+                    </View>
+                  )}
+                  {isFlower && (
+                    <View style={styles.spriteContainer}>
+                      <Text style={styles.flowerSprite}>🌹</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+
+      {/* Controls */}
+      {gameState === 'PLAYING' && (
+        <View style={styles.controls}>
+          <View style={styles.controlRow}>
+            <TouchableOpacity
+              style={styles.arrowButton}
+              onPress={() => handleDirectionPress('UP')}
+            >
+              <Text style={styles.arrow}>▲</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.controlRow}>
+            <TouchableOpacity
+              style={styles.arrowButton}
+              onPress={() => handleDirectionPress('LEFT')}
+            >
+              <Text style={styles.arrow}>◀</Text>
+            </TouchableOpacity>
+            <View style={styles.spacer} />
+            <TouchableOpacity
+              style={styles.arrowButton}
+              onPress={() => handleDirectionPress('RIGHT')}
+            >
+              <Text style={styles.arrow}>▶</Text>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.controlRow}>
+            <TouchableOpacity
+              style={styles.arrowButton}
+              onPress={() => handleDirectionPress('DOWN')}
+            >
+              <Text style={styles.arrow}>▼</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      )}
+
+      {/* Start Screen */}
+      <Modal visible={gameState === 'START'} transparent animationType="fade">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>💝 Valentine's Quest</Text>
+            <Text style={styles.modalText}>
+              Help your boyfriend find you!
+            </Text>
+            <Text style={styles.modalInstructions}>
+              🌹 Collect 5 flowers{'\n'}
+              💻 Avoid UC3M laptops{'\n'}
+              💕 Find your valentine!
+            </Text>
+            <TouchableOpacity style={styles.button} onPress={startGame}>
+              <Text style={styles.buttonText}>Start Game</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Game Over Screen */}
+      <Modal visible={gameState === 'LOSE'} transparent animationType="fade">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>💔 Caught!</Text>
+            <Text style={styles.modalText}>
+              The UC3M laptop got you!
+            </Text>
+            <Text style={styles.modalStats}>
+              Flowers collected: {flowersCollected}/5
+            </Text>
+            <TouchableOpacity style={styles.button} onPress={restartGame}>
+              <Text style={styles.buttonText}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Win Screen with Kiss Animation */}
+      <Modal visible={gameState === 'WIN'} transparent animationType="fade">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            {showKiss && (
+              <View style={styles.kissContainer}>
+                <Text style={styles.kissEmoji}>💏</Text>
+                <Text style={styles.hearts}>💕 ❤️ 💖 ❤️ 💕</Text>
+              </View>
+            )}
+            <Text style={styles.winTitle}>
+              Thank you for being{'\n'}my valentine
+            </Text>
+            <Text style={styles.loveMessage}>I love you</Text>
+            <Text style={styles.winStats}>
+              🌹 Collected all {flowersCollected} flowers!
+            </Text>
+            <TouchableOpacity style={styles.button} onPress={restartGame}>
+              <Text style={styles.buttonText}>Play Again</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -18,13 +414,184 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0c0c0c",
-    alignItems: "center",
-    justifyContent: "center",
+    backgroundColor: '#1a0a1f',
+    alignItems: 'center',
+    paddingTop: Platform.OS === 'ios' ? 50 : 30,
   },
-  image: {
-    width: "100%",
-    height: "100%",
-    resizeMode: "contain",
+  header: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#ff69b4',
+    marginBottom: 8,
+  },
+  statsContainer: {
+    alignItems: 'center',
+  },
+  stats: {
+    fontSize: 20,
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  readyText: {
+    fontSize: 14,
+    color: '#ffd700',
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
+  gameBoard: {
+    backgroundColor: '#000',
+    padding: 2,
+    borderRadius: 8,
+    borderWidth: 3,
+    borderColor: '#ff69b4',
+  },
+  row: {
+    flexDirection: 'row',
+  },
+  cell: {
+    width: CELL_SIZE,
+    height: CELL_SIZE,
+    backgroundColor: '#1a1a2e',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  wall: {
+    backgroundColor: '#4a0e4e',
+  },
+  spriteContainer: {
+    width: '100%',
+    height: '100%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  sprite: {
+    fontSize: CELL_SIZE * 0.7,
+  },
+  flowerSprite: {
+    fontSize: CELL_SIZE * 0.6,
+  },
+  controls: {
+    marginTop: 20,
+    alignItems: 'center',
+  },
+  controlRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 4,
+  },
+  arrowButton: {
+    width: 70,
+    height: 70,
+    backgroundColor: '#ff1493',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 15,
+    margin: 4,
+    shadowColor: '#ff69b4',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  arrow: {
+    fontSize: 32,
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  spacer: {
+    width: 70,
+  },
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#2a1a3a',
+    padding: 30,
+    borderRadius: 20,
+    alignItems: 'center',
+    minWidth: SCREEN_WIDTH * 0.8,
+    borderWidth: 3,
+    borderColor: '#ff69b4',
+  },
+  modalTitle: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#ff69b4',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  modalText: {
+    fontSize: 18,
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 15,
+  },
+  modalInstructions: {
+    fontSize: 16,
+    color: '#ffd700',
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 28,
+  },
+  modalStats: {
+    fontSize: 16,
+    color: '#ffd700',
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: '#ff1493',
+    paddingHorizontal: 40,
+    paddingVertical: 15,
+    borderRadius: 25,
+    shadowColor: '#ff69b4',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  kissContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  kissEmoji: {
+    fontSize: 80,
+    marginBottom: 10,
+  },
+  hearts: {
+    fontSize: 24,
+    letterSpacing: 8,
+  },
+  winTitle: {
+    fontSize: 26,
+    fontWeight: 'bold',
+    color: '#ff69b4',
+    marginBottom: 15,
+    textAlign: 'center',
+    lineHeight: 36,
+  },
+  loveMessage: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: '#ff1493',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  winStats: {
+    fontSize: 16,
+    color: '#ffd700',
+    marginBottom: 20,
   },
 });
