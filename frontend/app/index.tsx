@@ -345,7 +345,7 @@ export default function ValentineGame() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>💝 Valentine&apos;s Quest</Text>
             <Text style={styles.modalText}>
-              Help your boyfriend find you!
+              Do you still love her? Show it!
             </Text>
             <Text style={styles.modalInstructions}>
               🌹 Collect 5 flowers{'\n'}
