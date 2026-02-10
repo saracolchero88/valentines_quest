@@ -85,13 +85,12 @@ export default function ValentineGame() {
     }
     setFlowers(newFlowers);
 
-    // Place enemies
+    // Place enemies - spawn them far from player starting position (1,1)
     const newEnemies = [];
     const spawnPoints = [
-      { x: GRID_SIZE - 3, y: 1 },
-      { x: 1, y: GRID_SIZE - 3 },
-      { x: Math.floor(GRID_SIZE / 2), y: 1 },
-      { x: Math.floor(GRID_SIZE / 2), y: GRID_SIZE - 2 },
+      { x: GRID_SIZE - 2, y: GRID_SIZE - 2 }, // Bottom-right corner (with girlfriend)
+      { x: GRID_SIZE - 2, y: 1 }, // Top-right corner
+      { x: 1, y: GRID_SIZE - 2 }, // Bottom-left corner
     ];
 
     for (let i = 0; i < NUM_ENEMIES; i++) {
