@@ -41,6 +41,7 @@ export default function ValentineGame() {
 
   const gameLoopRef = useRef(null);
   const enemyLoopRef = useRef(null);
+  const enemyDelayRef = useRef(null);
 
   const initializeGame = useCallback(() => {
     const newWalls = new Set();
