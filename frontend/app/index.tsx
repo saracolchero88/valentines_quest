@@ -23,12 +23,12 @@ const NUM_ENEMIES = 4;
 const NUM_FLOWERS = 8; // More flowers on board
 const FLOWERS_TO_WIN = 5;
 
-type Position = { x: number; y: number };
-type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | null;
+interface Position {
+  x: number;
+  y: number;
+}
 
-// Base64 encoded avatars will be loaded from files
-const BOYFRIEND_AVATAR = require('../assets/boyfriend.png');
-const GIRLFRIEND_AVATAR = require('../assets/girlfriend.png');
+type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | null;
 
 export default function ValentineGame() {
   // Game state
