@@ -158,8 +158,9 @@ export default function ValentineGame() {
         setFlowersCollected(c => c + 1);
       }
 
-      // Check girlfriend collision (win condition)
-      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= FLOWERS_TO_WIN) {
+      // Check girlfriend collision (win condition - must collect ALL flowers for current level)
+      const currentLevelConfig = LEVEL_CONFIG[level];
+      if (newX === girlfriendPos.x && newY === girlfriendPos.y && flowersCollected >= currentLevelConfig.flowers) {
         setGameState('WIN');
         setShowKiss(true);
       }
