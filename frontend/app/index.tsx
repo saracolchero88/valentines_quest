@@ -284,7 +284,8 @@ export default function ValentineGame() {
                       <Image 
                         source={{ uri: BOYFRIEND_IMAGE_URL }}
                         style={styles.avatarImage}
-                        resizeMode="contain"
+                        contentFit="contain"
+                        cachePolicy="memory-disk"
                       />
                     </View>
                   )}
@@ -293,7 +294,8 @@ export default function ValentineGame() {
                       <Image 
                         source={{ uri: GIRLFRIEND_IMAGE_URL }}
                         style={styles.avatarImage}
-                        resizeMode="contain"
+                        contentFit="contain"
+                        cachePolicy="memory-disk"
                       />
                     </View>
                   )}
