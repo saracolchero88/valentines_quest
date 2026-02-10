@@ -51,6 +51,7 @@ export default function ValentineGame() {
   const enemyDelayRef = useRef(null);
 
   const initializeGame = useCallback(() => {
+    const currentLevelConfig = LEVEL_CONFIG[level];
     const newWalls = new Set();
     
     // Create maze walls (Pac-Man style)
