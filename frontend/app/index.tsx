@@ -123,7 +123,7 @@ export default function ValentineGame() {
     };
   }, [gameState, nextDirection, playerPos, enemies]);
 
-  const movePlayer = (direction: Direction) => {
+  const movePlayer = (direction) => {
     if (!direction) return;
 
     setPlayerPos(prev => {
