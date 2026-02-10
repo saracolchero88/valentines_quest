@@ -257,6 +257,7 @@ export default function ValentineGame() {
     setGameState('PLAYING');
     setNextDirection(null);
     setShowKiss(false);
+    setEnemiesActive(false);
     initializeGame();
   };
 
@@ -266,6 +267,7 @@ export default function ValentineGame() {
     setGameState('START');
     setNextDirection(null);
     setShowKiss(false);
+    setEnemiesActive(false);
     initializeGame();
   };
 
