@@ -590,6 +590,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
+  avatarsRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 10,
+    gap: 20,
+  },
+  winAvatar: {
+    width: 100,
+    height: 100,
+  },
   kissEmoji: {
     fontSize: 80,
     marginBottom: 10,
