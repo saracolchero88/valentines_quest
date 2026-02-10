@@ -86,7 +86,7 @@ export default function ValentineGame() {
     setFlowers(newFlowers);
 
     // Place enemies
-    const newEnemies: Position[] = [];
+    const newEnemies = [];
     const spawnPoints = [
       { x: GRID_SIZE - 3, y: 1 },
       { x: 1, y: GRID_SIZE - 3 },
