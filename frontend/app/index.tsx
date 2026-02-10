@@ -289,6 +289,7 @@ export default function ValentineGame() {
                         style={styles.avatarImage}
                         contentFit="contain"
                         cachePolicy="memory-disk"
+                        placeholder="🧑"
                       />
                     </View>
                   )}
@@ -299,6 +300,7 @@ export default function ValentineGame() {
                         style={styles.avatarImage}
                         contentFit="contain"
                         cachePolicy="memory-disk"
+                        placeholder="💃"
                       />
                     </View>
                   )}
