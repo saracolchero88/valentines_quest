@@ -23,27 +23,20 @@ const NUM_ENEMIES = 4;
 const NUM_FLOWERS = 8; // More flowers on board
 const FLOWERS_TO_WIN = 5;
 
-interface Position {
-  x: number;
-  y: number;
-}
-
-type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT' | null;
-
 export default function ValentineGame() {
   // Game state
-  const [playerPos, setPlayerPos] = useState<Position>({ x: 1, y: 1 });
-  const [girlfriendPos] = useState<Position>({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
-  const [enemies, setEnemies] = useState<Position[]>([]);
-  const [flowers, setFlowers] = useState<Position[]>([]);
-  const [walls, setWalls] = useState<Set<string>>(new Set());
+  const [playerPos, setPlayerPos] = useState({ x: 1, y: 1 });
+  const [girlfriendPos] = useState({ x: GRID_SIZE - 2, y: GRID_SIZE - 2 });
+  const [enemies, setEnemies] = useState([]);
+  const [flowers, setFlowers] = useState([]);
+  const [walls, setWalls] = useState(new Set());
   const [flowersCollected, setFlowersCollected] = useState(0);
-  const [gameState, setGameState] = useState<'START' | 'PLAYING' | 'WIN' | 'LOSE'>('START');
-  const [nextDirection, setNextDirection] = useState<Direction>(null);
+  const [gameState, setGameState] = useState('START');
+  const [nextDirection, setNextDirection] = useState(null);
   const [showKiss, setShowKiss] = useState(false);
 
-  const gameLoopRef = useRef<NodeJS.Timeout | null>(null);
-  const enemyLoopRef = useRef<NodeJS.Timeout | null>(null);
+  const gameLoopRef = useRef(null);
+  const enemyLoopRef = useRef(null);
 
   // Initialize maze
   useEffect(() => {
