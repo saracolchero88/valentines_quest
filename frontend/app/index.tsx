@@ -103,27 +103,7 @@ export default function ValentineGame() {
     initializeGame();
   }, [initializeGame]);
 
-  // Game loop
-  useEffect(() => {
-    if (gameState === 'PLAYING') {
-      gameLoopRef.current = setInterval(() => {
-        if (nextDirection) {
-          movePlayer(nextDirection);
-        }
-      }, GAME_SPEED);
-
-      enemyLoopRef.current = setInterval(() => {
-        moveEnemies();
-      }, ENEMY_SPEED);
-    }
-
-    return () => {
-      if (gameLoopRef.current) clearInterval(gameLoopRef.current);
-      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
-    };
-  }, [gameState, nextDirection, playerPos, enemies]);
-
-  const movePlayer = (direction) => {
+  const movePlayer = useCallback((direction) => {
     if (!direction) return;
 
     setPlayerPos(prev => {
@@ -174,9 +154,9 @@ export default function ValentineGame() {
 
       return newPos;
     });
-  };
+  }, [walls, flowers, girlfriendPos.x, girlfriendPos.y, flowersCollected]);
 
-  const moveEnemies = () => {
+  const moveEnemies = useCallback(() => {
     setEnemies(prevEnemies => {
       return prevEnemies.map(enemy => {
         // Simple chase AI - move towards player
@@ -216,7 +196,27 @@ export default function ValentineGame() {
         return newPos;
       });
     });
-  };
+  }, [playerPos.x, playerPos.y, walls]);
+
+  // Game loop
+  useEffect(() => {
+    if (gameState === 'PLAYING') {
+      gameLoopRef.current = setInterval(() => {
+        if (nextDirection) {
+          movePlayer(nextDirection);
+        }
+      }, GAME_SPEED);
+
+      enemyLoopRef.current = setInterval(() => {
+        moveEnemies();
+      }, ENEMY_SPEED);
+    }
+
+    return () => {
+      if (gameLoopRef.current) clearInterval(gameLoopRef.current);
+      if (enemyLoopRef.current) clearInterval(enemyLoopRef.current);
+    };
+  }, [gameState, nextDirection, movePlayer, moveEnemies]);
 
   const handleDirectionPress = (direction) => {
     setNextDirection(direction);
